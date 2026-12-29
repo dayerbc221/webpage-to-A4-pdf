@@ -1,0 +1,27 @@
+# Generated documents and caches
+out/
+.cache/
+__pycache__/
+*.py[cod]
+
+# Dependencies and bundled runtimes
+browser-tools/node_modules/
+tools/pandoc-3.15/
+runtime/
+dist/
+
+# Local test outputs
+tests/*-result.json
+tests/*-request.json
+tests/detect-result.json
+tests/tall-detect.json
+tests/portable-*.json
+tests/captured-block.jpg
+tests/web-ui.png
+
+# OS / editor files
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/

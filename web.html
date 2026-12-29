@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>网页版块 → A4 PDF（跨浏览器版）</title>
+<style>
+:root{color-scheme:light;--blue:#1d4ed8;--blue2:#1e40af;--ink:#172033;--muted:#64748b;--line:#dbe3ef;--bg:#f3f6fb;--card:#fff;--orange:#ea580c;--green:#059669}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 "Microsoft YaHei","微软雅黑",system-ui,sans-serif}
+header{background:linear-gradient(120deg,#142d6b,#1d4ed8);color:#fff;padding:28px max(24px,calc((100vw - 1240px)/2));box-shadow:0 3px 16px #16326b33}
+header h1{margin:0 0 5px;font-size:25px;letter-spacing:.5px}header p{margin:0;color:#dbeafe;font-size:13px}
+main{max-width:1240px;margin:22px auto;padding:0 20px 36px;display:grid;grid-template-columns:310px minmax(0,1fr);gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 5px 18px #2038640a;padding:18px}
+h2{font-size:16px;margin:0 0 12px;color:#18356f}label{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
+input[type=url]{width:100%;border:1px solid #cbd5e1;border-radius:7px;padding:10px 11px;font:inherit;outline:none}input[type=url]:focus{border-color:var(--blue);box-shadow:0 0 0 3px #dbeafe}
+button{border:0;border-radius:7px;padding:10px 15px;background:var(--blue);color:#fff;font:inherit;font-weight:600;cursor:pointer}button:hover{background:var(--blue2)}button:disabled{opacity:.55;cursor:wait}button.secondary{background:#e8eef9;color:#244574}button.green{background:var(--green)}button.orange{background:var(--orange)}.full{width:100%;margin-top:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1;white-space:nowrap;padding:9px 10px}
+.hint{color:var(--muted);font-size:12px;margin-top:9px}.notice{background:#eff6ff;border-left:3px solid var(--blue);padding:10px 12px;border-radius:5px;color:#36527a;font-size:12px;margin:12px 0}
+#msg{display:none;margin-top:12px;padding:10px 12px;border-radius:7px;font-size:13px;word-break:break-all}#msg.ok{display:block;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}#msg.err{display:block;background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+#blocks{display:flex;flex-direction:column;gap:7px;max-height:330px;overflow:auto;margin-top:10px;padding-right:2px}.block-item{text-align:left;border:1px solid var(--line);background:#f8fafc;border-radius:8px;padding:9px 10px;color:#334155;font:inherit;cursor:pointer}.block-item:hover,.block-item.active{border-color:var(--blue);background:#eff6ff;color:#1e3a8a}.block-item b{display:block;font-size:12px}.block-item span{display:block;color:#718096;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.empty{color:#94a3b8;font-size:12px;padding:8px 0}
+.check{display:flex;align-items:center;gap:7px;font-weight:400;margin-top:10px;color:#475569}.check input{accent-color:var(--blue)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.toolbar h2{margin:0}.badge{display:inline-block;padding:3px 9px;border-radius:99px;background:#e8eef9;color:#244574;font-size:11px}
+.preview-wrap{border:1px solid var(--line);border-radius:9px;background:#e9eef6;max-height:72vh;overflow:auto;padding:14px;min-height:300px;position:relative}
+.stage{position:relative;width:100%;max-width:1100px;margin:0 auto;line-height:0;box-shadow:0 2px 12px #1e293b26;background:#fff;touch-action:none;user-select:none}
+.stage img{display:block;width:100%;height:auto;pointer-events:none}.overlay{position:absolute;inset:0;pointer-events:none}.sel{position:absolute;border:2px solid #f97316;background:#f9731622;box-shadow:0 0 0 1px #fff inset}.sel:after{content:attr(data-label);position:absolute;left:-2px;top:-24px;background:#ea580c;color:#fff;font:11px/22px "Microsoft YaHei",sans-serif;padding:0 7px;border-radius:4px 4px 0 0;white-space:nowrap}.drawing{position:absolute;border:2px dashed #1d4ed8;background:#1d4ed822}
+.placeholder{height:280px;display:flex;align-items:center;justify-content:center;text-align:center;color:#7c8ba3;line-height:1.8}.status{font-size:12px;color:var(--muted);margin-top:9px;word-break:break-all}
+a.download{display:block;text-align:center;text-decoration:none;background:#059669;color:#fff;border-radius:7px;padding:10px;margin-top:10px;font-weight:600}a.download:hover{background:#047857}
+@media(max-width:880px){main{grid-template-columns:1fr}.preview-wrap{max-height:65vh}header{padding:22px 20px}header h1{font-size:21px}}
+</style>
+</head>
+<body>
+<header><h1>网页版块 → A4 PDF</h1><p>跨浏览器本地版 · 自动识别带框版块 · 手动框选 / 追加区域 · 原样截图 · 自动分页</p></header>
+<main>
+<aside>
+ <section class="card">
+  <h2>1. 打开网页</h2>
+  <label for="url">网页地址</label>
+  <input id="url" type="url" placeholder="https://example.edu.cn/news.html">
+  <button id="detect" class="full">检测版块并预览</button>
+  <div id="msg"></div>
+  <div class="hint">使用本机 Edge / Chrome 渲染网页。服务及命令行窗口需保持开启。</div>
+ </section>
+ <section class="card" style="margin-top:14px">
+  <h2>2. 选择保留范围</h2>
+  <div id="blocks"></div>
+  <label class="check"><input id="appendMode" type="checkbox"> 追加框选（与已选区域合并）</label>
+  <div class="hint">直接点击上方自动识别结果；也可以在右侧预览图上拖拽框选。追加后取两个区域的外接矩形，保持相对位置。</div>
+  <div class="actions"><button id="clear" class="secondary">清除选择</button><button id="undo" class="secondary">撤销追加</button></div>
+ </section>
+ <section class="card" style="margin-top:14px">
+  <h2>3. 生成 A4 PDF</h2>
+  <div id="selectionInfo" class="status">尚未选择区域</div>
+  <button id="generate" class="full green" disabled>原样生成 A4 PDF</button>
+  <a id="downloadLink" class="download" style="display:none">下载生成的 PDF</a>
+  <div class="hint">保留字体、配色、表格、图片和印章；长内容自动拆分为多页 A4。</div>
+ </section>
+</aside>
+<section class="card">
+ <div class="toolbar"><h2>网页整页预览</h2><span id="pageBadge" class="badge">等待检测</span></div>
+ <div class="notice">点击左侧版块可直接选择；或在预览图上按住鼠标拖拽。手动框选适合没有边框、背景或阴影的内容。</div>
+ <div class="preview-wrap" id="previewWrap"><div id="stage" class="stage"><div class="placeholder">输入网址后点击“检测版块并预览”</div></div></div>
+ <div id="pageStatus" class="status"></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let pageInfo=null,selected=null,history=[],drag=null;
+function msg(text,ok){const m=$('msg');m.textContent=text;m.className=ok?'ok':'err';}
+function hideMsg(){$('msg').className='';$('msg').textContent='';}
+function setBusy(busy,text){$('detect').disabled=busy;$('generate').disabled=busy||!selected;$('detect').textContent=busy?(text||'处理中…'):'检测版块并预览';}
+function mergeRect(a,b){const x=Math.min(a.x,b.x),y=Math.min(a.y,b.y),right=Math.max(a.x+a.width,b.x+b.width),bottom=Math.max(a.y+a.height,b.y+b.height);return{x,y,width:right-x,height:bottom-y};}
+function selectRect(r,append=false){if(!r||r.width<10||r.height<10)return;if(append&&selected){history.push({...selected});selected=mergeRect(selected,r);}else{history=[];selected={...r};}$('downloadLink').style.display='none';render();}
+function renderBlocks(){const box=$('blocks');box.innerHTML='';if(!pageInfo||!pageInfo.blocks.length){box.innerHTML='<div class="empty">未识别到带框版块，请在预览图上手动拖拽框选。</div>';return;}pageInfo.blocks.forEach(b=>{const btn=document.createElement('button');btn.className='block-item'+(selected&&selected.sourceId===b.id?' active':'');const title=document.createElement('b');title.textContent='版块 '+(b.id+1)+' · '+Math.round(b.width)+'×'+Math.round(b.height);const text=document.createElement('span');text.textContent=b.text||b.tag;btn.append(title,text);btn.onclick=()=>selectRect({x:b.x,y:b.y,width:b.width,height:b.height,sourceId:b.id},$('appendMode').checked);box.appendChild(btn);});}
+function renderOverlay(){document.querySelectorAll('.sel,.drawing').forEach(e=>e.remove());if(!selected||!pageInfo)return;const d=document.createElement('div');d.className='sel';d.dataset.label='已选 '+Math.round(selected.width)+' × '+Math.round(selected.height)+' px';d.style.left=(selected.x/pageInfo.pageWidth*100)+'%';d.style.top=(selected.y/pageInfo.pageHeight*100)+'%';d.style.width=(selected.width/pageInfo.pageWidth*100)+'%';d.style.height=(selected.height/pageInfo.pageHeight*100)+'%';document.querySelector('.overlay').appendChild(d);}
+function render(){renderBlocks();renderOverlay();$('selectionInfo').textContent=selected?('已选：X '+Math.round(selected.x)+'，Y '+Math.round(selected.y)+'，宽 '+Math.round(selected.width)+'，高 '+Math.round(selected.height)+' px'):'尚未选择区域';$('generate').disabled=!selected;$('undo').disabled=!history.length;}
+function point(e){const r=$('stage').getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*pageInfo.pageWidth,y:(e.clientY-r.top)/r.height*pageInfo.pageHeight};}
+$('stage').addEventListener('pointerdown',e=>{if(!pageInfo||e.button!==0)return;const p=point(e);drag={start:p,current:p};$('stage').setPointerCapture(e.pointerId);});
+$('stage').addEventListener('pointermove',e=>{if(!drag)return;drag.current=point(e);document.querySelectorAll('.drawing').forEach(el=>el.remove());const x=Math.min(drag.start.x,drag.current.x),y=Math.min(drag.start.y,drag.current.y),w=Math.abs(drag.current.x-drag.start.x),h=Math.abs(drag.current.y-drag.start.y),d=document.createElement('div');d.className='drawing';d.style.left=(x/pageInfo.pageWidth*100)+'%';d.style.top=(y/pageInfo.pageHeight*100)+'%';d.style.width=(w/pageInfo.pageWidth*100)+'%';d.style.height=(h/pageInfo.pageHeight*100)+'%';document.querySelector('.overlay').appendChild(d);});
+$('stage').addEventListener('pointerup',e=>{if(!drag)return;const start=drag.start,p=point(e),x=Math.min(start.x,p.x),y=Math.min(start.y,p.y);drag=null;document.querySelectorAll('.drawing').forEach(el=>el.remove());selectRect({x,y,width:Math.abs(p.x-start.x),height:Math.abs(p.y-start.y)},$('appendMode').checked);},true);
+async function detect(){const url=$('url').value.trim();if(!url){msg('请先输入网页地址',false);return;}hideMsg();setBusy(true,'正在打开网页…');try{const r=await fetch('/api/web-detect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});const d=await r.json();if(!d.ok)throw new Error(d.error||'检测失败');pageInfo=d;selected=null;history=[];const stage=$('stage');stage.innerHTML='<img alt="网页预览" src="'+d.preview+'"><div class="overlay"></div>';$('pageBadge').textContent='识别到 '+d.blocks.length+' 个候选版块';$('pageStatus').textContent=d.title+' · 页面 '+d.pageWidth+'×'+d.pageHeight+' px';render();msg('检测完成。请选择版块，或在预览图上手动框选。',true);}catch(e){msg(e.message||String(e),false);}finally{setBusy(false);}}
+async function generate(){if(!selected)return;hideMsg();setBusy(true,'正在截图并排版…');$('downloadLink').style.display='none';try{const r=await fetch('/api/web-capture',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:$('url').value.trim(),rects:[{x:selected.x,y:selected.y,width:selected.width,height:selected.height}],name:pageInfo.title})});const d=await r.json();if(!d.ok)throw new Error(d.error||'生成失败');const a=$('downloadLink');a.href=d.download;a.textContent='下载 PDF：'+d.name;a.style.display='block';msg('已生成 A4 PDF，可点击下方绿色按钮下载。',true);}catch(e){msg(e.message||String(e),false);}finally{setBusy(false);}}
+$('detect').onclick=detect;$('generate').onclick=generate;
+$('clear').onclick=()=>{selected=null;history=[];$('downloadLink').style.display='none';render();};
+$('undo').onclick=()=>{if(history.length)selected=history.pop();render();};
+$('url').addEventListener('keydown',e=>{if(e.key==='Enter')detect();});
+</script>
+</body>
+</html>

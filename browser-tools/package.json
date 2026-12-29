@@ -1,0 +1,14 @@
+{
+  "name": "web2a4-browser-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local Edge/Chrome worker for Web2A4 block detection and screenshots",
+  "main": "browser_worker.js",
+  "scripts": {
+    "check": "node --check browser_worker.js && node --check detect_blocks.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "puppeteer-core": "^26.3.0"
+  }
+}

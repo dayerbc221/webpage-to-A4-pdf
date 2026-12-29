@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "框选内容转 A4 文档",
+  "version": "1.0",
+  "description": "在网页上框选内容，右键一键生成按 A4 排版、可继续编辑的 Word 文档。需配合本地 start.bat 服务使用。",
+  "permissions": [
+    "contextMenus",
+    "activeTab",
+    "scripting",
+    "downloads",
+    "debugger"
+  ],
+  "host_permissions": [
+    "<all_urls>",
+    "http://127.0.0.1:8765/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "框选内容转 A4 文档（点击打开本地控制台）"
+  }
+}
